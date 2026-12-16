@@ -1,11 +1,25 @@
 """FastAPI application entry point for LedgerLens."""
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import app.database as database
+
 APP_VERSION = "0.1.0"
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Initialize application resources on startup and dispose engine on shutdown."""
+    database.init_db()
+    try:
+        yield
+    finally:
+        database.engine.dispose()
 
 
 def create_app() -> FastAPI:
@@ -14,6 +28,7 @@ def create_app() -> FastAPI:
         title="LedgerLens API",
         description="AI-assisted financial operations and payment reconciliation API.",
         version=APP_VERSION,
+        lifespan=lifespan,
     )
 
     allowed_origins_raw = os.getenv("CORS_ORIGINS", "http://localhost:5173")
