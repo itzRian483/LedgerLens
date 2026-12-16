@@ -12,6 +12,8 @@ AI-assisted financial operations and payment reconciliation platform.
 
 ### Backend
 
+Requires **Python 3.12+**.
+
 ```powershell
 cd backend
 python -m venv .venv
