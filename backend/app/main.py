@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.database as database
+from app.api.imports import router as imports_router
 
 APP_VERSION = "0.1.0"
 
@@ -43,6 +44,8 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
+
+    app.include_router(imports_router)
 
     @app.get("/health", tags=["system"])
     def health_check() -> dict[str, str]:
