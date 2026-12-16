@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CsvImportScreen from './components/CsvImportScreen.vue'
+
 const appTitle = 'LedgerLens'
 const subtitle = 'Financial operations and payment reconciliation platform'
 </script>
@@ -6,24 +8,27 @@ const subtitle = 'Financial operations and payment reconciliation platform'
 <template>
   <main class="container">
     <header class="hero">
-      <span class="badge">Phase 0 · Bootstrap</span>
+      <span class="badge">CSV Import</span>
       <h1>{{ appTitle }}</h1>
       <p>{{ subtitle }}</p>
     </header>
+
+    <CsvImportScreen />
   </main>
 </template>
 
 <style scoped>
 .container {
-  max-width: 720px;
-  margin: 4rem auto;
-  padding: 0 1.5rem;
+  max-width: 960px;
+  margin: 3rem auto;
+  padding: 0 1.5rem 3rem;
 }
 
 .hero {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 2rem;
+  padding: 1.5rem 2rem;
+  background: #ffffff;
 }
 
 .badge {
