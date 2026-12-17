@@ -10,6 +10,10 @@ import {
   type ValidationError,
 } from '../api/imports'
 
+const emit = defineEmits<{
+  imported: []
+}>()
+
 const selectedFile = ref<File | null>(null)
 const preview = ref<CsvPreview | null>(null)
 const confirmation = ref<ImportConfirmation | null>(null)
@@ -110,6 +114,7 @@ async function handleConfirm(): Promise<void> {
 
   try {
     confirmation.value = await confirmImport(selectedFile.value)
+    emit('imported')
   } catch (error) {
     isDuplicate.value = error instanceof ApiError && error.status === 409
     errorMessage.value = describeError(error)
