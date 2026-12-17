@@ -1,29 +1,43 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+
+import CsvImportScreen from './components/CsvImportScreen.vue'
+import TransactionListScreen from './components/TransactionListScreen.vue'
+
 const appTitle = 'LedgerLens'
 const subtitle = 'Financial operations and payment reconciliation platform'
+const transactionsRefreshKey = ref(0)
+
+function handleImportCompleted(): void {
+  transactionsRefreshKey.value += 1
+}
 </script>
 
 <template>
   <main class="container">
     <header class="hero">
-      <span class="badge">Phase 0 · Bootstrap</span>
+      <span class="badge">Imports &amp; Transactions</span>
       <h1>{{ appTitle }}</h1>
       <p>{{ subtitle }}</p>
     </header>
+
+    <CsvImportScreen @imported="handleImportCompleted" />
+    <TransactionListScreen :refresh-key="transactionsRefreshKey" />
   </main>
 </template>
 
 <style scoped>
 .container {
-  max-width: 720px;
-  margin: 4rem auto;
-  padding: 0 1.5rem;
+  max-width: 960px;
+  margin: 3rem auto;
+  padding: 0 1.5rem 3rem;
 }
 
 .hero {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 2rem;
+  padding: 1.5rem 2rem;
+  background: #ffffff;
 }
 
 .badge {
