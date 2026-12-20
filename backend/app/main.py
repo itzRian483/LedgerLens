@@ -30,7 +30,7 @@ def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
     app = FastAPI(
         title="LedgerLens API",
-        description="AI-assisted financial operations and payment reconciliation API.",
+        description="Financial operations and payment reconciliation API.",
         version=APP_VERSION,
         lifespan=lifespan,
     )

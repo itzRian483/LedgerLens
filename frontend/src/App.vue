@@ -24,7 +24,7 @@ function handleExpectedPaymentSaved(): void {
 <template>
   <main class="container">
     <header class="hero">
-      <span class="badge">Imports &amp; Transactions</span>
+      <span class="badge">CSV Imports &amp; Payment Reconciliation</span>
       <h1>{{ appTitle }}</h1>
       <p>{{ subtitle }}</p>
     </header>
