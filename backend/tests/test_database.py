@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import database
-from app.models import ImportBatch, Transaction
+from app.models import ExpectedPayment, ImportBatch, Transaction
 
 
 def test_empty_database_url_falls_back_to_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -228,3 +228,67 @@ def test_deleting_import_batch_orm_cascades_to_transactions(db_session: Session)
 
     assert remaining_batches == []
     assert remaining_txs == []
+
+
+def test_create_expected_payment(db_session: Session) -> None:
+    """ExpectedPayment persists incoming payment details using integer cents."""
+    expected_payment = ExpectedPayment(
+        expected_date=date(2026, 12, 20),
+        description="Client invoice payment",
+        amount_cents=12550,
+        currency="USD",
+        reference="INV-2001",
+    )
+    db_session.add(expected_payment)
+    db_session.commit()
+
+    saved = db_session.execute(
+        select(ExpectedPayment).where(ExpectedPayment.id == expected_payment.id)
+    ).scalar_one()
+    assert saved.expected_date == date(2026, 12, 20)
+    assert saved.description == "Client invoice payment"
+    assert saved.amount_cents == 12550
+    assert saved.currency == "USD"
+    assert saved.reference == "INV-2001"
+    assert saved.created_at is not None
+
+
+def test_expected_payment_allows_missing_reference(db_session: Session) -> None:
+    """ExpectedPayment reference is optional."""
+    expected_payment = ExpectedPayment(
+        expected_date=date(2026, 12, 21),
+        description="Unreferenced payment",
+        amount_cents=5000,
+        currency="BDT",
+        reference=None,
+    )
+    db_session.add(expected_payment)
+    db_session.commit()
+
+    saved = db_session.execute(
+        select(ExpectedPayment).where(ExpectedPayment.id == expected_payment.id)
+    ).scalar_one()
+    assert saved.reference is None
+
+
+@pytest.mark.parametrize("invalid_amount_cents", [0, -100])
+def test_expected_payment_amount_must_be_positive(
+    db_session: Session,
+    invalid_amount_cents: int,
+) -> None:
+    """Database constraint rejects zero and negative expected payment amounts."""
+    db_session.add(
+        ExpectedPayment(
+            expected_date=date(2026, 12, 22),
+            description="Invalid expected payment",
+            amount_cents=invalid_amount_cents,
+            currency="USD",
+            reference="INV-INVALID",
+        )
+    )
+
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+
+    db_session.rollback()
+    assert db_session.execute(select(ExpectedPayment)).scalars().all() == []
