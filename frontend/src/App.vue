@@ -2,14 +2,22 @@
 import { ref } from 'vue'
 
 import CsvImportScreen from './components/CsvImportScreen.vue'
+import ExpectedPaymentPanel from './components/ExpectedPaymentPanel.vue'
+import ReconciliationScreen from './components/ReconciliationScreen.vue'
 import TransactionListScreen from './components/TransactionListScreen.vue'
 
 const appTitle = 'LedgerLens'
 const subtitle = 'Financial operations and payment reconciliation platform'
 const transactionsRefreshKey = ref(0)
+const reconciliationRefreshKey = ref(0)
 
 function handleImportCompleted(): void {
   transactionsRefreshKey.value += 1
+  reconciliationRefreshKey.value += 1
+}
+
+function handleExpectedPaymentSaved(): void {
+  reconciliationRefreshKey.value += 1
 }
 </script>
 
@@ -23,6 +31,8 @@ function handleImportCompleted(): void {
 
     <CsvImportScreen @imported="handleImportCompleted" />
     <TransactionListScreen :refresh-key="transactionsRefreshKey" />
+    <ExpectedPaymentPanel @saved="handleExpectedPaymentSaved" />
+    <ReconciliationScreen :refresh-key="reconciliationRefreshKey" />
   </main>
 </template>
 

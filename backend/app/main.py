@@ -8,7 +8,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.database as database
+from app.api.expected_payments import router as expected_payments_router
 from app.api.imports import router as imports_router
+from app.api.reconciliation import router as reconciliation_router
 from app.api.transactions import router as transactions_router
 
 APP_VERSION = "0.1.0"
@@ -48,6 +50,8 @@ def create_app() -> FastAPI:
 
     app.include_router(imports_router)
     app.include_router(transactions_router)
+    app.include_router(expected_payments_router)
+    app.include_router(reconciliation_router)
 
     @app.get("/health", tags=["system"])
     def health_check() -> dict[str, str]:
